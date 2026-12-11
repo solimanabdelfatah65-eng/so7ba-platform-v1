@@ -124,8 +124,11 @@ input[type=range]{width:100%;accent-color:#d97706;cursor:pointer}
 .modal-head{display:flex;justify-content:space-between;align-items:center}
 .toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:var(--surface2);border:1px solid var(--line);border-radius:30px;padding:13px 22px;z-index:90;opacity:0;pointer-events:none;transition:.3s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.reveal{opacity:0;transform:translateY(24px)}
-.js .reveal{opacity:0}.no-js .reveal,.reveal.shown{opacity:1;transform:none}
+.reveal{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .6s ease}
+.js-anim .reveal{opacity:0;transform:translateY(24px)}
+.js-anim .reveal.shown{opacity:1;visibility:visible;transform:none}
+@keyframes so7baReveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.reveal.fallback{animation:so7baReveal .5s ease forwards}
 @media(max-width:850px){
  .navlinks{display:none}.hero{grid-template-columns:1fr;padding-top:65px}.hero-visual{height:380px}
  .simulator,.booking{grid-template-columns:1fr}.service{grid-column:span 6}.service.wide{grid-column:span 12}
@@ -494,25 +497,40 @@ $("#leadForm").addEventListener("submit",async e=>{
  finally{btn.disabled=false}
 });
 
-if(window.matchMedia("(prefers-reduced-motion: reduce)").matches===false){
- if(window.Lenis){
-  const lenis=new Lenis({duration:1.15,smoothWheel:true});
-  if(window.gsap){
-   gsap.ticker.add(t=>lenis.raf(t*1000));
-   gsap.ticker.lagSmoothing(0);
-  }else{
-   function raf(t){lenis.raf(t);requestAnimationFrame(raf)}
-   requestAnimationFrame(raf);
-  }
+(function initAnimations(){
+ function revealAll(){
+  document.documentElement.classList.remove("js-anim");
+  document.querySelectorAll(".reveal").forEach(el=>{el.classList.add("shown","fallback");el.style.opacity="1";el.style.visibility="visible";el.style.transform="none"});
  }
- if(window.gsap&&window.ScrollTrigger){
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.utils.toArray(".reveal").forEach(el=>{
-   gsap.fromTo(el,{autoAlpha:0,y:25},{autoAlpha:1,y:0,duration:.9,ease:"power3.out",
-    scrollTrigger:{trigger:el,start:"top 88%",once:true}});
-  });
- }
-}
+ // Safety net: content must be visible within 800ms no matter what.
+ var safety=setTimeout(revealAll,800);
+ try{
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced){clearTimeout(safety);revealAll();return;}
+  if(!(window.gsap&&window.ScrollTrigger)){console.info("so7ba: GSAP unavailable - showing content via fallback");return;}
+  document.documentElement.classList.add("js-anim");
+  try{
+   if(window.Lenis&&typeof Lenis==="function"){
+    var lenis=new Lenis({duration:1.15,smoothWheel:true});
+    if(window.gsap&&gsap.ticker){gsap.ticker.add(function(t){lenis.raf(t*1000)});gsap.ticker.lagSmoothing(0);}
+    else{(function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(0);}
+   }
+  }catch(e){console.warn("so7ba: Lenis init failed, continuing without it",e)}
+  try{
+   gsap.registerPlugin(ScrollTrigger);
+   gsap.utils.toArray(".reveal").forEach(function(el){
+    gsap.fromTo(el,{autoAlpha:0,y:25},{autoAlpha:1,y:0,duration:.9,ease:"power3.out",
+     onComplete:function(){el.classList.add("shown");el.style.opacity="1";el.style.visibility="visible"},
+     scrollTrigger:{trigger:el,start:"top 88%",once:true}});
+   });
+   // If GSAP loaded but ScrollTrigger never fires (e.g. layout shift), fallback still wins at 800ms.
+  }catch(e){console.warn("so7ba: ScrollTrigger init failed, using fallback",e);clearTimeout(safety);revealAll();}
+ }catch(e){console.warn("so7ba: animation init failed, using fallback",e);clearTimeout(safety);revealAll();}
+ // Extra guard: after 1600ms force anything still hidden to be visible.
+ setTimeout(function(){
+  document.querySelectorAll(".reveal:not(.shown)").forEach(function(el){el.classList.add("shown","fallback");el.style.opacity="1";el.style.visibility="visible";el.style.transform="none"});
+ },1600);
+})();
 </script>
 </body>
 </html>
