@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B0908">
+<title>so7ba — Digital Experiences for Hospitality</title>
+<meta name="description" content="so7ba builds premium websites, mobile apps, QR ordering and POS ecosystems for cafes and restaurants.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.css">
+<script src="config.js"></script>
+<style>
+:root{
+ --bg:#0b0908;--surface:#14110f;--surface2:#1b1714;
+ --text:#f5eee5;--muted:#a99d90;--line:rgba(255,255,255,.09);
+ --amber:#d97706;--amber2:#f59e0b;--green:#10b981;
+ --radius:22px;--font: "Plus Jakarta Sans",sans-serif;
+ --shadow:0 25px 80px rgba(0,0,0,.3);
+ color-scheme:dark
+}
+[data-theme=light]{
+ --bg:#f5f1eb;--surface:#fff;--surface2:#eee8df;
+ --text:#211812;--muted:#776b60;--line:rgba(40,25,15,.12);
+ --shadow:0 25px 80px rgba(50,30,10,.1);color-scheme:light
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;transition:background .3s,color .3s}
+[dir=rtl] body{font-family:"IBM Plex Sans Arabic",sans-serif;letter-spacing:0}
+[dir=rtl] *{letter-spacing:0!important}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;object-fit:cover}
+.container{width:min(1200px,calc(100% - 48px));margin:auto}
+.nav{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}
+.brand{font-weight:800;font-size:27px;letter-spacing:-2px}
+.brand span{color:var(--amber)}
+.navlinks{display:flex;gap:30px;color:var(--muted);font-size:13px}
+.nav-actions{display:flex;gap:9px;align-items:center}
+.icon-btn,.secondary{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:50px;padding:11px 15px}
+.primary{background:var(--amber);color:#fff;border:0;border-radius:50px;padding:14px 23px;font-weight:800;box-shadow:0 8px 30px #d977062c;transition:transform .25s,box-shadow .25s}
+.primary:hover{transform:translateY(-3px);box-shadow:0 12px 38px #d9770655}
+.hero{padding:105px 0 75px;display:grid;grid-template-columns:1.1fr .9fr;gap:55px;align-items:center;min-height:650px}
+.eyebrow{color:var(--amber2);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(48px,7vw,88px);line-height:1.04;letter-spacing:-5px;margin:23px 0}
+[dir=rtl] h1{line-height:1.35}
+h1 em{font-style:normal;color:var(--amber)}
+.hero-copy{color:var(--muted);font-size:16px;line-height:1.9;max-width:530px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.hero-visual{height:510px;position:relative;border-radius:30px;overflow:hidden;background:var(--surface)}
+.hero-visual img{height:100%;filter:brightness(.78)}
+.hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b0908c9,transparent 65%)}
+.hero-label{position:absolute;z-index:1;bottom:28px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:end}
+.hero-label strong{font-size:21px}
+.hero-label span{color:#e8c99f;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:25px 0;margin-bottom:100px}
+.stat{padding:5px 28px;border-inline-end:1px solid var(--line)}
+.stat:first-child{padding-inline-start:0}
+.stat:last-child{border:0}
+.stat b{font-size:29px;display:block}
+.stat small{color:var(--muted)}
+.section{padding:95px 0}
+.section-head{display:flex;justify-content:space-between;gap:25px;align-items:end;margin-bottom:42px}
+.section-head h2{font-size:clamp(34px,5vw,56px);letter-spacing:-3px;margin:12px 0}
+.section-head p{color:var(--muted);max-width:420px;line-height:1.8}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.service{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:29px;min-height:240px;grid-column:span 4;transition:transform .35s,border-color .35s}
+.service:hover{transform:translateY(-7px);border-color:#d9770670}
+.service.wide{grid-column:span 8}
+.service .number{color:var(--amber);font-size:12px}
+.service h3{font-size:23px;margin:40px 0 12px}
+.service p{color:var(--muted);line-height:1.8;font-size:13px}
+.service-icon{font-size:27px}
+.simulator{background:linear-gradient(140deg,#1b1510,#100d0b);color:#fff;border-radius:32px;padding:clamp(25px,5vw,58px);display:grid;grid-template-columns:1fr .8fr;gap:55px;overflow:hidden}
+.simulator h2{font-size:clamp(32px,4vw,49px);margin:12px 0}
+.simulator p{color:#b9aa9b;line-height:1.8}
+.slider-group{margin:29px 0}
+.slider-label{display:flex;justify-content:space-between;gap:10px;margin-bottom:13px;font-size:13px}
+.slider-label output{color:#fbbf24;font-weight:800}
+input[type=range]{width:100%;accent-color:#d97706;cursor:pointer}
+.results{display:grid;gap:13px;align-content:center}
+.result{background:#ffffff0b;border:1px solid #ffffff18;border-radius:19px;padding:22px}
+.result small{color:#b7a89a}
+.result strong{display:block;font-size:32px;margin-top:8px;color:#fbbf24}
+.result.positive strong{color:#10b981}
+.sandbox{background:var(--surface);border:1px solid var(--line);border-radius:30px;overflow:hidden}
+.sandbox-top{padding:27px;display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid var(--line)}
+.live{color:var(--green);font-size:11px;font-weight:800}
+.sandbox-grid{display:grid;grid-template-columns:1fr 1fr}
+.sandbox-pane{padding:28px;min-width:0}
+.sandbox-pane+ .sandbox-pane{border-inline-start:1px solid var(--line)}
+.pane-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.table-chip{border:1px solid var(--line);border-radius:40px;padding:7px 12px;font-size:11px}
+.menu-product{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.menu-product img{width:61px;height:61px;border-radius:13px}
+.menu-product div:nth-child(2){flex:1}
+.menu-product small{color:var(--muted)}
+.menu-product button{background:var(--surface2);border:0;color:var(--text);width:35px;height:35px;border-radius:50%}
+.cart-row{display:flex;justify-content:space-between;padding:8px 0;color:var(--muted);font-size:13px}
+.queue-ticket{background:var(--surface2);border-radius:15px;padding:17px;margin-bottom:12px;border:1px solid var(--line)}
+.queue-ticket header{display:flex;justify-content:space-between;margin-bottom:10px}
+.queue-ticket p{color:var(--muted);font-size:12px;line-height:1.7}
+.status-pill{font-size:10px;border-radius:20px;padding:5px 9px;background:#d9770620;color:#fbbf24}
+.status-pill.preparing{background:#3b82f620;color:#60a5fa}
+.status-pill.served{background:#10b98120;color:#10b981}
+.queue-ticket button{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:30px;padding:8px 12px;font-size:11px}
+.empty{color:var(--muted);text-align:center;padding:35px 5px;font-size:13px}
+.booking{display:grid;grid-template-columns:1fr 1fr;gap:40px;background:var(--surface);padding:40px;border-radius:28px;border:1px solid var(--line)}
+.booking h2{font-size:36px;margin:10px 0}
+.field{display:grid;gap:8px;margin-bottom:15px}
+.field label{font-size:12px;color:var(--muted)}
+.field input,.field select{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.footer{padding:50px 0 22px;border-top:1px solid var(--line);margin-top:90px}
+.footer-top{display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap}
+.footer p{color:var(--muted);max-width:370px;line-height:1.8}
+.footer-bottom{border-top:1px solid var(--line);margin-top:30px;padding-top:20px;color:var(--muted);font-size:12px}
+.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:50;display:none;place-items:center;padding:20px}
+.modal-backdrop.open{display:grid}
+.modal{width:min(470px,100%);background:var(--surface);border:1px solid var(--line);border-radius:25px;padding:28px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:var(--surface2);border:1px solid var(--line);border-radius:30px;padding:13px 22px;z-index:90;opacity:0;pointer-events:none;transition:.3s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(24px)}
+@media(max-width:850px){
+ .navlinks{display:none}.hero{grid-template-columns:1fr;padding-top:65px}.hero-visual{height:380px}
+ .simulator,.booking{grid-template-columns:1fr}.service{grid-column:span 6}.service.wide{grid-column:span 12}
+}
+@media(max-width:600px){
+ .container{width:calc(100% - 30px)}.nav{height:70px}
+ .nav-actions .primary{padding:11px 13px;font-size:11px}
+ h1{letter-spacing:-2.5px}.hero{gap:30px}.hero-visual{height:330px}
+ .stats{margin-bottom:45px}.stat{padding-inline:10px}.stat b{font-size:21px}
+ .section{padding:65px 0}.section-head{display:block}
+ .service,.service.wide{grid-column:span 12;min-height:205px}
+ .sandbox-grid{grid-template-columns:1fr}
+ .sandbox-pane+.sandbox-pane{border-inline-start:0;border-top:1px solid var(--line)}
+ .sandbox-pane{padding:19px}.booking{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="container nav">
+ <a class="brand" href="#">so<span>7</span>ba<span>.</span></a>
+ <nav class="navlinks">
+  <a href="#services" data-i="services">Services</a>
+  <a href="#simulator" data-i="simulator">Profit simulator</a>
+  <a href="#sandbox" data-i="sandbox">Live demo</a>
+  <a href="#contact" data-i="contact">Contact</a>
+ </nav>
+ <div class="nav-actions">
+  <button class="icon-btn" id="language">عربي</button>
+  <button class="icon-btn" id="theme" aria-label="Toggle theme">☼</button>
+  <a href="#contact" class="primary" data-i="book">Let's talk ↗</a>
+ </div>
+</header>
+
+<main>
+<section class="container hero">
+ <div class="reveal">
+  <div class="eyebrow" data-i="eyebrow">DIGITAL HOSPITALITY STUDIO · EGYPT</div>
+  <h1 data-i="heroTitle">We turn good<br>coffee into <em>great</em><br>experiences.</h1>
+  <p class="hero-copy" data-i="heroCopy">We build the digital infrastructure behind ambitious cafes and restaurants. From beautiful websites to intelligent QR ordering and point-of-sale ecosystems.</p>
+  <div class="hero-actions">
+   <a class="primary" href="#sandbox" data-i="explore">Explore the experience ↗</a>
+   <a class="secondary" href="#services" data-i="discover">Discover our craft</a>
+  </div>
+ </div>
+ <div class="hero-visual reveal">
+  <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1400&q=85" alt="Specialty coffee being prepared" fetchpriority="high">
+  <div class="hero-label"><strong>Crafted for hospitality.</strong><span>01 / DIGITAL EXPERIENCE</span></div>
+ </div>
+</section>
+
+<section class="container stats reveal">
+ <div class="stat"><b>360°</b><small data-i="stat1">Digital hospitality</small></div>
+ <div class="stat"><b>24/7</b><small data-i="stat2">Ordering infrastructure</small></div>
+ <div class="stat"><b>01</b><small data-i="stat3">Connected ecosystem</small></div>
+</section>
+
+<section class="container section" id="services">
+ <div class="section-head reveal">
+  <div><div class="eyebrow">WHAT WE BUILD</div><h2 data-i="servicesTitle">Beyond the menu.</h2></div>
+  <p data-i="servicesCopy">One connected digital experience for every interaction, from discovery to payment and returning customers.</p>
+ </div>
+ <div class="bento">
+  <article class="service wide reveal"><div class="number">01 / WEB</div><div class="service-icon">◈</div><h3 data-i="s1">Premium websites</h3><p data-i="sd1">Editorial websites with compelling storytelling, conversion-focused journeys and beautiful brand experiences.</p></article>
+  <article class="service reveal"><div class="number">02 / APP</div><div class="service-icon">⌘</div><h3 data-i="s2">Mobile applications</h3><p data-i="sd2">Loyalty, rewards, ordering and customer engagement in a branded mobile experience.</p></article>
+  <article class="service reveal"><div class="number">03 / QR</div><div class="service-icon">▦</div><h3 data-i="s3">Smart QR ordering</h3><p data-i="sd3">Frictionless table ordering with live kitchen and cashier synchronization.</p></article>
+  <article class="service wide reveal"><div class="number">04 / POS</div><div class="service-icon">◉</div><h3 data-i="s4">POS & business intelligence</h3><p data-i="sd4">Connected sales, menu management, order operations and executive analytics.</p></article>
+ </div>
+</section>
+
+<section class="container section" id="simulator">
+ <div class="simulator reveal">
+  <div>
+   <div class="eyebrow">THE REVENUE GAP</div>
+   <h2 data-i="simTitle">What is operational friction costing you?</h2>
+   <p data-i="simCopy">Adjust your cafe's daily operations to estimate missed sales opportunities and the potential contribution from a more efficient digital ordering experience.</p>
+   <div class="slider-group">
+    <div class="slider-label"><label data-i="tables">Number of tables</label><output id="tablesOut">12</output></div>
+    <input id="tables" type="range" min="4" max="60" value="12">
+   </div>
+   <div class="slider-group">
+    <div class="slider-label"><label data-i="aov">Average order value (EGP)</label><output id="aovOut">180</output></div>
+    <input id="aov" type="range" min="50" max="800" step="10" value="180">
+   </div>
+   <div class="slider-group">
+    <div class="slider-label"><label data-i="rush">Daily rush hours</label><output id="rushOut">4</output></div>
+    <input id="rush" type="range" min="1" max="12" value="4">
+   </div>
+   <button class="primary" id="bookFromSim" data-i="capture">Build my growth plan ↗</button>
+  </div>
+  <div class="results">
+   <div class="result"><small data-i="lost">Estimated monthly missed revenue</small><strong id="lostValue">EGP 0</strong></div>
+   <div class="result positive"><small data-i="boost">Potential additional monthly profit</small><strong id="boostValue">EGP 0</strong></div>
+   <small style="color:#a99d90;line-height:1.7" data-i="disclaimer">Illustrative estimate, not a guarantee. Assumes 30 operating days, one missed order per table per rush hour at 8% recovery, and a 30% incremental contribution margin.</small>
+  </div>
+ </div>
+</section>
+
+<section class="container section" id="sandbox">
+ <div class="section-head reveal">
+  <div><div class="eyebrow">INTERACTIVE PRODUCT LAB</div><h2 data-i="sandboxTitle">From table to ticket.</h2></div>
+  <p data-i="sandboxCopy">Scan the QR experience, add a drink, and watch the order land instantly in the barista queue.</p>
+ </div>
+ <div class="sandbox reveal">
+  <div class="sandbox-top"><div><strong>so7ba / ORDER LAB</strong><div style="color:var(--muted);font-size:12px;margin-top:6px">NOIR SPECIALTY ROASTERY</div></div><span class="live">● LIVE SIMULATION</span></div>
+  <div class="sandbox-grid">
+   <div class="sandbox-pane">
+    <div class="pane-title"><strong data-i="customer">Customer experience</strong><span class="table-chip">▦ TABLE #04</span></div>
+    <div id="customerMenu"></div>
+    <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:17px">
+     <div class="pane-title"><strong data-i="yourOrder">Your order</strong><strong id="cartTotal">EGP 0</strong></div>
+     <div id="cartItems" class="empty">Your cart is empty.</div>
+     <button class="primary" style="width:100%;margin-top:14px" id="sendOrder" data-i="sendOrder">Send to barista →</button>
+    </div>
+   </div>
+   <div class="sandbox-pane">
+    <div class="pane-title"><strong data-i="cashier">Cashier / Barista queue</strong><span class="table-chip" id="queueCount">0 TICKETS</span></div>
+    <div id="queue"><div class="empty">Waiting for the first order...</div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="container section" id="contact">
+ <div class="booking reveal">
+  <div><div class="eyebrow">LET'S BUILD SOMETHING</div><h2 data-i="contactTitle">Your next chapter starts here.</h2><p class="hero-copy" data-i="contactCopy">Tell us about your business. Our team will help map the digital experience your customers deserve.</p></div>
+  <form id="leadForm">
+   <div class="field"><label data-i="name">Your name</label><input name="name" required minlength="2" maxlength="100" autocomplete="name"></div>
+   <div class="field"><label>Email</label><input name="email" type="email" required maxlength="254" autocomplete="email"></div>
+   <div class="field"><label data-i="phone">Phone</label><input name="phone" required pattern="[+0-9 ()-]{7,25}" maxlength="25" autocomplete="tel"></div>
+   <div class="field"><label data-i="business">Business name</label><input name="business" required minlength="2" maxlength="120"></div>
+   <div class="field"><label data-i="service">Service required</label>
+    <select name="service">
+     <option value="website">Website</option><option value="mobile_app">Mobile app</option><option value="qr_pos">QR ordering & POS</option><option value="digital_ecosystem">Complete ecosystem</option>
+    </select>
+   </div>
+   <button class="primary" style="width:100%" type="submit" data-i="submit">Send my request ↗</button>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer class="container footer">
+ <div class="footer-top"><div><a class="brand" href="#">so<span>7</span>ba<span>.</span></a><p>Digital craftsmanship for the next generation of hospitality.</p></div><div><strong>Explore</strong><p><a href="#services">Services</a><br><a href="#simulator">Profit simulator</a><br><a href="#sandbox">Live demo</a></p></div><div><strong>Build with us</strong><p><a href="#contact">Start a project ↗</a></p></div></div>
+ <div class="footer-bottom">© 2026 so7ba (صُحبة) — All Rights Reserved.</div>
+</footer>
+
+<div class="modal-backdrop" id="bookingModal">
+ <div class="modal">
+  <div class="modal-head"><strong data-i="modalTitle">Your growth plan</strong><button class="icon-btn" id="closeModal">✕</button></div>
+  <p style="color:var(--muted);font-size:13px;line-height:1.7" data-i="modalCopy">Leave your details and we'll discuss your business opportunity.</p>
+  <button class="primary" style="width:100%" id="modalGo" data-i="modalGo">Go to project form ↗</button>
+ </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+/* SO7BA CONFIGURATION */
+window.SO7BA_CONFIG = window.SO7BA_CONFIG || {
+ supabaseUrl: "",
+ supabaseAnonKey: ""
+};
+
+const $ = s => document.querySelector(s);
+const money = n => new Intl.NumberFormat("en-EG",{maximumFractionDigits:0}).format(n);
+let db = null;
+try {
+ const c = window.SO7BA_CONFIG;
+ if(c.supabaseUrl && c.supabaseAnonKey && window.supabase)
+  db = window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey);
+} catch(e){console.warn("Supabase unavailable; using local demo.",e)}
+
+let theme=localStorage.getItem("so7ba-theme")||"dark";
+function applyTheme(){document.documentElement.dataset.theme=theme;localStorage.setItem("so7ba-theme",theme)}
+$("#theme").onclick=()=>{theme=theme==="dark"?"light":"dark";applyTheme()};
+applyTheme();
+
+const translations = {
+ en:{
+  services:"Services",simulator:"Profit simulator",sandbox:"Live demo",contact:"Contact",book:"Let's talk ↗",
+  eyebrow:"DIGITAL HOSPITALITY STUDIO · EGYPT",heroTitle:"We turn good<br>coffee into <em>great</em><br>experiences.",
+  heroCopy:"We build the digital infrastructure behind ambitious cafes and restaurants. From beautiful websites to intelligent QR ordering and point-of-sale ecosystems.",
+  explore:"Explore the experience ↗",discover:"Discover our craft",stat1:"Digital hospitality",stat2:"Ordering infrastructure",stat3:"Connected ecosystem",
+  servicesTitle:"Beyond the menu.",servicesCopy:"One connected digital experience for every interaction, from discovery to payment and returning customers.",
+  s1:"Premium websites",sd1:"Editorial websites with compelling storytelling, conversion-focused journeys and beautiful brand experiences.",
+  s2:"Mobile applications",sd2:"Loyalty, rewards, ordering and customer engagement in a branded mobile experience.",
+  s3:"Smart QR ordering",sd3:"Frictionless table ordering with live kitchen and cashier synchronization.",
+  s4:"POS & business intelligence",sd4:"Connected sales, menu management, order operations and executive analytics.",
+  simTitle:"What is operational friction costing you?",simCopy:"Adjust your cafe's daily operations to estimate missed sales opportunities and the potential contribution from a more efficient digital ordering experience.",
+  tables:"Number of tables",aov:"Average order value (EGP)",rush:"Daily rush hours",capture:"Build my growth plan ↗",lost:"Estimated monthly missed revenue",boost:"Potential additional monthly profit",
+  disclaimer:"Illustrative estimate, not a guarantee. Assumes 30 operating days, one missed order per table per rush hour at 8% recovery, and a 30% incremental contribution margin.",
+  sandboxTitle:"From table to ticket.",sandboxCopy:"Scan the QR experience, add a drink, and watch the order land instantly in the barista queue.",
+  customer:"Customer experience",yourOrder:"Your order",cashier:"Cashier / Barista queue",sendOrder:"Send to barista →",
+  contactTitle:"Your next chapter starts here.",contactCopy:"Tell us about your business. Our team will help map the digital experience your customers deserve.",
+  name:"Your name",phone:"Phone",business:"Business name",service:"Service required",submit:"Send my request ↗",
+  modalTitle:"Your growth plan",modalCopy:"Leave your details and we'll discuss your business opportunity.",modalGo:"Go to project form ↗"
+ },
+ ar:{
+  services:"خدماتنا",simulator:"حاسبة الأرباح",sandbox:"التجربة المباشرة",contact:"تواصل معنا",book:"ابدأ مشروعك ↗",
+  eyebrow:"استوديو الحلول الرقمية للضيافة · مصر",heroTitle:"نحوّل القهوة الجيدة إلى <em>تجربة</em> استثنائية.",
+  heroCopy:"نبني البنية الرقمية للمقاهي والمطاعم الطموحة، من المواقع الاحترافية إلى الطلب الذكي عبر QR وأنظمة نقاط البيع المتكاملة.",
+  explore:"اكتشف التجربة ↗",discover:"اكتشف خدماتنا",stat1:"حلول رقمية للضيافة",stat2:"أنظمة طلب طوال اليوم",stat3:"منظومة متكاملة",
+  servicesTitle:"أبعد من قائمة الطعام.",servicesCopy:"تجربة رقمية مترابطة لكل خطوة، من اكتشاف علامتك التجارية وحتى الدفع وعودة العملاء.",
+  s1:"مواقع إلكترونية احترافية",sd1:"مواقع مميزة تجمع بين الهوية البصرية وتجربة المستخدم وتحويل الزوار إلى عملاء.",
+  s2:"تطبيقات الموبايل",sd2:"الولاء والمكافآت والطلب والتفاعل مع العملاء في تطبيق يحمل هويتك.",
+  s3:"الطلب الذكي عبر QR",sd3:"طلب مباشر من الطاولة مع مزامنة فورية مع الكاشير والمطبخ.",
+  s4:"نقاط البيع وتحليل الأعمال",sd4:"إدارة المبيعات والمنيو والطلبات والتحليلات التنفيذية في مكان واحد.",
+  simTitle:"كم تكلفك صعوبات التشغيل؟",simCopy:"غيّر بيانات مقهاك لتقدير فرص المبيعات الضائعة والمساهمة المحتملة من تحسين تجربة الطلب الرقمية.",
+  tables:"عدد الطاولات",aov:"متوسط قيمة الطلب (جنيه)",rush:"ساعات الذروة يومياً",capture:"خطط لنمو مشروعك ↗",lost:"الإيراد الشهري المقدر المفقود",boost:"الربح الإضافي الشهري المحتمل",
+  disclaimer:"تقدير توضيحي وليس ضماناً. يفترض 30 يوم تشغيل، وطلباً ضائعاً واحداً لكل طاولة في كل ساعة ذروة، واسترداد 8% من الفرص، وهامش مساهمة إضافياً 30%.",
+  sandboxTitle:"من الطاولة إلى التذكرة.",sandboxCopy:"أضف مشروباً إلى طلبك وشاهد وصوله فوراً إلى قائمة الباريستا.",
+  customer:"تجربة العميل",yourOrder:"طلبك",cashier:"قائمة الكاشير والباريستا",sendOrder:"إرسال إلى الباريستا ←",
+  contactTitle:"مشروعك القادم يبدأ هنا.",contactCopy:"أخبرنا عن نشاطك التجاري، وسنساعدك في تصميم التجربة الرقمية التي يستحقها عملاؤك.",
+  name:"الاسم بالكامل",phone:"رقم الهاتف",business:"اسم النشاط التجاري",service:"الخدمة المطلوبة",submit:"إرسال الطلب ↗",
+  modalTitle:"خطة نمو مشروعك",modalCopy:"اترك بياناتك لنتحدث عن فرص تطوير مشروعك.",modalGo:"الانتقال إلى نموذج المشروع ↗"
+ }
+};
+let lang=localStorage.getItem("so7ba-lang")||"en";
+function applyLanguage(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $("#language").textContent=lang==="en"?"عربي":"English";
+ document.querySelectorAll("[data-i]").forEach(el=>{
+  const value=translations[lang][el.dataset.i];
+  if(value)el.innerHTML=value;
+ });
+}
+$("#language").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("so7ba-lang",lang);applyLanguage()};
+applyLanguage();
+
+let toastTimer;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3000)}
+
+const tables=$("#tables"),aov=$("#aov"),rush=$("#rush");
+function calculate(){
+ const t=+tables.value,v=+aov.value,h=+rush.value;
+ const missed=t*h*30;
+ const recovered=missed*v*.08;
+ const contribution=recovered*.30;
+ $("#tablesOut").textContent=t;
+ $("#aovOut").textContent=money(v);
+ $("#rushOut").textContent=h;
+ $("#lostValue").textContent="EGP "+money(missed*v*.08);
+ $("#boostValue").textContent="EGP "+money(contribution);
+}
+[tables,aov,rush].forEach(el=>el.addEventListener("input",calculate));
+calculate();
+
+$("#bookFromSim").onclick=()=>{$("#bookingModal").classList.add("open")};
+$("#closeModal").onclick=()=>$("#bookingModal").classList.remove("open");
+$("#bookingModal").onclick=e=>{if(e.target.id==="bookingModal")e.currentTarget.classList.remove("open")};
+$("#modalGo").onclick=()=>{$("#bookingModal").classList.remove("open");$("#contact").scrollIntoView({behavior:"smooth"})};
+
+const products=[
+ {id:"flat-white",name:"Flat White",ar:"فلات وايت",price:110,img:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=200"},
+ {id:"spanish",name:"Spanish Latte",ar:"سبانيش لاتيه",price:125,img:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=200"},
+ {id:"v60",name:"V60 Pour Over",ar:"قهوة V60",price:160,img:"https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=200"},
+ {id:"croissant",name:"Pistachio Croissant",ar:"كرواسون فستق",price:95,img:"https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=200"}
+];
+let cart={},orders=[],orderSequence=1001;
+function renderMenu(){
+ $("#customerMenu").innerHTML=products.map(p=>`
+ <div class="menu-product">
+ <img src="${p.img}" alt="">
+ <div><strong>${lang==="ar"?p.ar:p.name}</strong><br><small>EGP ${p.price}</small></div>
+ <button aria-label="Add ${p.name}" data-add="${p.id}">+</button>
+ </div>`).join("");
+}
+function renderCart(){
+ const entries=Object.entries(cart);
+ const total=entries.reduce((s,[id,q])=>s+products.find(p=>p.id===id).price*q,0);
+ $("#cartTotal").textContent="EGP "+money(total);
+ $("#cartItems").innerHTML=entries.length?entries.map(([id,q])=>{
+ const p=products.find(x=>x.id===id);
+ return `<div class="cart-row"><span>${lang==="ar"?p.ar:p.name} × ${q}</span><strong>EGP ${p.price*q}</strong></div>`;
+ }).join(""):`<div class="empty">${lang==="ar"?"سلتك فارغة":"Your cart is empty."}</div>`;
+}
+function renderQueue(){
+ $("#queueCount").textContent=orders.length+" TICKETS";
+ $("#queue").innerHTML=orders.length?orders.map(o=>{
+ const statusClass=o.status==="preparing"?"preparing":o.status==="served"?"served":"";
+ const next=o.status==="new"?"preparing":o.status==="preparing"?"served":null;
+ const label=o.status==="new"?"NEW":o.status==="preparing"?"PREPARING":"SERVED";
+ return `<article class="queue-ticket">
+ <header><strong>#${o.number} · TABLE 04</strong><span class="status-pill ${statusClass}">${label}</span></header>
+ <p>${o.items.map(i=>`${i.name} × ${i.quantity}`).join("<br>")}</p>
+ <strong>EGP ${o.total}</strong>
+ ${next?`<button data-next="${o.id}" style="float:right">${next==="preparing"?"Start preparing →":"Mark served ✓"}</button>`:""}
+ <div style="clear:both"></div></article>`;
+ }).join(""):`<div class="empty">${lang==="ar"?"في انتظار أول طلب...":"Waiting for the first order..."}</div>`;
+}
+$("#customerMenu").addEventListener("click",e=>{
+ const id=e.target.dataset.add;
+ if(!id)return;
+ cart[id]=(cart[id]||0)+1;
+ renderCart();
+});
+$("#queue").addEventListener("click",e=>{
+ const id=e.target.dataset.next;
+ if(!id)return;
+ const o=orders.find(x=>x.id===id);
+ if(o)o.status=o.status==="new"?"preparing":"served";
+ renderQueue();
+ toast(lang==="ar"?"تم تحديث حالة الطلب":"Order status updated");
+});
+$("#sendOrder").onclick=async()=>{
+ const entries=Object.entries(cart);
+ if(!entries.length){toast(lang==="ar"?"أضف منتجاً أولاً":"Add an item first");return}
+ const items=entries.map(([id,q])=>{const p=products.find(x=>x.id===id);return {id,name:p.name,quantity:q,price:p.price}});
+ const total=items.reduce((s,i)=>s+i.price*i.quantity,0);
+ if(db){
+  try{
+   const menu=await db.from("menu_items").select("id,name,price").in("name",items.map(i=>i.name));
+   if(menu.error)throw menu.error;
+   const payload=items.map(i=>{
+    const p=menu.data.find(x=>x.name===i.name);
+    if(!p)throw new Error("Menu item missing in Supabase");
+    return {id:p.id,quantity:i.quantity};
+   });
+   const result=await db.rpc("create_demo_order",{
+    p_table_number:4,p_customer_name:"Demo Guest",p_items:payload
+   });
+   if(result.error)throw result.error;
+   orders.unshift({id:result.data.order_id,number:result.data.order_id.slice(0,8),items,total:result.data.total,status:"new"});
+  }catch(err){toast("Live order failed: "+err.message);return}
+ }else{
+  orders.unshift({id:"demo-"+orderSequence,number:orderSequence++,items,total,status:"new"});
+ }
+ cart={};renderCart();renderQueue();
+ toast(lang==="ar"?"تم إرسال الطلب للكاشير":"Order sent to cashier");
+};
+renderMenu();renderCart();renderQueue();
+
+$("#leadForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const f=new FormData(e.currentTarget);
+ const values={
+  p_full_name:f.get("name").trim(),
+  p_email:f.get("email").trim(),
+  p_phone:f.get("phone").trim(),
+  p_business_name:f.get("business").trim(),
+  p_service_type:f.get("service"),
+  p_monthly_revenue:0,
+  p_projected_profit:Math.round(+$("#boostValue").textContent.replace(/[^\d]/g,""))
+ };
+ const btn=e.currentTarget.querySelector("button[type=submit]");
+ btn.disabled=true;
+ try{
+  if(db){
+   const {error}=await db.rpc("submit_agency_lead",values);
+   if(error)throw error;
+  }else{
+   const leads=JSON.parse(localStorage.getItem("so7ba-leads")||"[]");
+   leads.push({...values,created_at:new Date().toISOString()});
+   localStorage.setItem("so7ba-leads",JSON.stringify(leads));
+  }
+  e.currentTarget.reset();
+  toast(lang==="ar"?"وصل طلبك بنجاح. شكراً لك!":"Your request has been received. Thank you!");
+ }catch(err){toast("Submission failed: "+err.message)}
+ finally{btn.disabled=false}
+});
+
+if(window.matchMedia("(prefers-reduced-motion: reduce)").matches===false){
+ if(window.Lenis){
+  const lenis=new Lenis({duration:1.15,smoothWheel:true});
+  if(window.gsap){
+   gsap.ticker.add(t=>lenis.raf(t*1000));
+   gsap.ticker.lagSmoothing(0);
+  }else{
+   function raf(t){lenis.raf(t);requestAnimationFrame(raf)}
+   requestAnimationFrame(raf);
+  }
+ }
+ if(window.gsap&&window.ScrollTrigger){
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.utils.toArray(".reveal").forEach(el=>{
+   gsap.fromTo(el,{autoAlpha:0,y:25},{autoAlpha:1,y:0,duration:.9,ease:"power3.out",
+    scrollTrigger:{trigger:el,start:"top 88%",once:true}});
+  });
+ }
+}
+</script>
+</body>
+</html>

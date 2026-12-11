@@ -1,0 +1,4 @@
+window.SO7BA_CONFIG = {
+  supabaseUrl: "YOUR_ACTUAL_SUPABASE_PROJECT_URL",
+  supabaseAnonKey: "YOUR_ACTUAL_SUPABASE_PUBLISHABLE_KEY"
+};

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0908">
+<title>so7ba — Executive Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+ --bg:#0b0908;--surface:#15110f;--surface2:#201a16;
+ --text:#f5eee5;--muted:#a99c90;--line:#ffffff12;
+ --amber:#d97706;--green:#10b981;--red:#ef4444;--blue:#60a5fa;
+ --radius:20px;--font:"Plus Jakarta Sans",sans-serif
+}
+[data-theme=light]{
+ --bg:#f3efe9;--surface:#fff;--surface2:#eee8df;
+ --text:#211812;--muted:#776c61;--line:#25190f18;
+ --red:#dc2626;--blue:#2563eb
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);transition:background .25s}
+[dir=rtl] body{font-family:"IBM Plex Sans Arabic",sans-serif;letter-spacing:0}
+[dir=rtl] *{letter-spacing:0!important}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{border-inline-end:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;gap:27px;position:sticky;top:0;height:100vh;background:var(--surface)}
+.brand{font-size:26px;font-weight:800;letter-spacing:-2px;padding:0 10px}
+.brand span{color:var(--amber)}
+.workspace{padding:0 10px;color:var(--muted);font-size:10px;letter-spacing:2px}
+.navgroup{display:grid;gap:6px}
+.navitem{border:0;background:transparent;color:var(--muted);text-align:start;padding:13px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:12px;transition:.2s}
+.navitem.active,.navitem:hover{background:var(--surface2);color:var(--text)}
+.navitem.active{box-shadow:inset 3px 0 var(--amber)}
+.navitem .ico{width:20px;text-align:center;font-size:16px}
+.side-bottom{margin-top:auto}
+.user-card{background:var(--surface2);padding:14px;border-radius:14px;font-size:12px}
+.avatar{width:35px;height:35px;border-radius:12px;background:#d9770628;color:#fbbf24;display:grid;place-items:center;font-weight:800}
+.main{min-width:0;padding:0 35px 35px}
+.topbar{height:86px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:15px}
+.topbar h1{font-size:20px;margin:0}
+.top-actions{display:flex;gap:9px;align-items:center}
+.btn,.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 14px;font-size:12px}
+.btn.primary{background:var(--amber);color:white;border-color:var(--amber)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.search{width:min(290px,32vw);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);outline:none}
+.search:focus,.field input:focus,.field select:focus{border-color:var(--amber)}
+.content{padding-top:27px}
+.eyebrow{font-size:10px;color:var(--amber);letter-spacing:2px;font-weight:800}
+.sub{font-size:12px;color:var(--muted);margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px;margin-top:23px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0;box-shadow:0 15px 50px #0000000b}
+.kpi{grid-column:span 3;min-height:150px;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:#d9770610;inset-inline-end:-30px;top:-35px}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+.kpi strong{font-size:31px;display:block;margin-top:22px;letter-spacing:-1px}
+.kpi small{color:var(--green);font-size:10px}
+.kpi .symbol{font-size:19px;color:var(--amber)}
+.chart-card{grid-column:span 8;min-height:320px}
+.velocity-card{grid-column:span 4;min-height:320px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.card-head h3{font-size:14px;margin:0}
+.card-head small{color:var(--muted);font-size:10px}
+.chart{width:100%;height:230px;overflow:visible}
+.chart text{fill:var(--muted);font-size:10px;font-family:inherit}
+.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .area{fill:url(#areaGradient)}
+.chart .line{fill:none;stroke:var(--amber);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart .dot{fill:var(--amber);stroke:var(--surface);stroke-width:3}
+.velocity{display:flex;align-items:center;justify-content:center;height:220px}
+.velocity svg{width:190px;height:190px}
+.velocity .track{fill:none;stroke:var(--surface2);stroke-width:15}
+.velocity .progress{fill:none;stroke:var(--green);stroke-width:15;stroke-linecap:round;transform:rotate(-90deg);transform-origin:100px 100px}
+.velocity-center{position:absolute;text-align:center}
+.velocity-wrap{position:relative;display:grid;place-items:center}
+.velocity-center strong{display:block;font-size:30px}
+.velocity-center small{color:var(--muted);font-size:10px}
+.orders-card{grid-column:span 8}
+.tables-card{grid-column:span 4}
+.crm-card{grid-column:span 7}
+.menu-card{grid-column:span 5}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:11px;text-align:start;white-space:nowrap}
+th{text-align:start;color:var(--muted);font-weight:500;padding:12px 10px;border-bottom:1px solid var(--line)}
+td{padding:13px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tr[data-open]{cursor:pointer}
+tr[data-open]:hover{background:var(--surface2)}
+.pill{display:inline-flex;border-radius:30px;padding:5px 9px;font-size:9px;background:#d9770622;color:#fbbf24}
+.pill.green{background:#10b98120;color:var(--green)}
+.pill.blue{background:#3b82f620;color:var(--blue)}
+.pill.red{background:#ef444420;color:var(--red)}
+.pill.gray{background:var(--surface2);color:var(--muted)}
+.table-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.table-tile{border:1px solid var(--line);border-radius:14px;padding:15px 8px;text-align:center;background:var(--surface2)}
+.table-tile strong{display:block;font-size:20px}
+.table-tile small{font-size:9px;color:var(--muted)}
+.table-tile.occupied{border-color:#d9770670}
+.table-tile.available{border-color:#10b98150}
+.table-tile.reserved{border-color:#60a5fa70}
+.section{display:none}
+.section.active{display:block}
+.toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar .search{width:min(350px,100%)}
+.drawer-backdrop{position:fixed;inset:0;background:#0009;z-index:30;opacity:0;visibility:hidden;transition:.25s}
+.drawer-backdrop.open{opacity:1;visibility:visible}
+.drawer{position:absolute;inset-block:0;inset-inline-end:0;width:min(490px,100%);background:var(--surface);padding:27px;transform:translateX(105%);transition:transform .3s;overflow:auto;border-inline-start:1px solid var(--line)}
+[dir=rtl] .drawer{transform:translateX(-105%)}
+.drawer-backdrop.open .drawer{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.drawer h2{font-size:21px}
+.drawer-body{display:grid;gap:14px}
+.detail{padding:14px;background:var(--surface2);border-radius:12px}
+.detail small{color:var(--muted);display:block;margin-bottom:7px}
+.detail strong{font-size:13px;overflow-wrap:anywhere}
+.field{display:grid;gap:7px;margin-bottom:13px}
+.field label{font-size:11px;color:var(--muted)}
+.field input,.field select{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);width:100%}
+.toast{position:fixed;bottom:22px;inset-inline-end:25px;padding:13px 19px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);z-index:60;opacity:0;transform:translateY(12px);transition:.25s;font-size:12px}
+.toast.show{opacity:1;transform:translateY(0)}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+.footer{padding:24px 0 5px;color:var(--muted);font-size:11px}
+.connection{font-size:10px;color:var(--green);display:flex;align-items:center;gap:6px}
+.connection.offline{color:var(--amber)}
+@media(max-width:1150px){
+ .app{grid-template-columns:205px 1fr}.kpi{grid-column:span 6}
+ .chart-card,.orders-card{grid-column:span 12}
+ .velocity-card,.tables-card{grid-column:span 6}
+ .crm-card,.menu-card{grid-column:span 12}
+}
+@media(max-width:700px){
+ .app{grid-template-columns:1fr}
+ .sidebar{height:auto;position:relative;padding:12px;gap:10px}
+ .sidebar .brand{padding:0 8px}
+ .sidebar .workspace,.side-bottom{display:none}
+ .navgroup{display:flex;overflow:auto;gap:5px}
+ .navitem{white-space:nowrap;padding:10px}
+ .navitem .ico{display:none}
+ .main{padding:0 14px 25px}
+ .topbar{height:72px}
+ .topbar h1{font-size:16px}
+ .top-actions .search{width:110px}
+ .kpi{grid-column:span 6;padding:15px;min-height:130px}
+ .kpi strong{font-size:24px}
+ .chart-card,.velocity-card,.orders-card,.tables-card,.crm-card,.menu-card{grid-column:span 12}
+ .table-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <a class="brand" href="#">so<span>7</span>ba<span>.</span></a>
+ <div class="workspace">AGENCY COMMAND CENTER</div>
+ <nav class="navgroup" id="navigation">
+  <button class="navitem active" data-section="overview"><span class="ico">◫</span><span data-t="overview">Overview</span></button>
+  <button class="navitem" data-section="orders"><span class="ico">▤</span><span data-t="orders">Live orders</span></button>
+  <button class="navitem" data-section="leads"><span class="ico">◉</span><span data-t="leads">Agency CRM</span></button>
+  <button class="navitem" data-section="menu"><span class="ico">☷</span><span data-t="menu">Menu manager</span></button>
+ </nav>
+ <div class="side-bottom">
+  <div class="user-card"><div style="display:flex;align-items:center;gap:10px"><div class="avatar">S</div><div><strong>so7ba Admin</strong><div style="color:var(--muted);font-size:10px;margin-top:4px">Executive access</div></div></div></div>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <h1 id="pageTitle">Executive overview</h1>
+  <div class="top-actions">
+   <span class="connection offline" id="connection">● DEMO MODE</span>
+   <input id="globalSearch" class="search" placeholder="Search records..." aria-label="Search records">
+   <button class="icon-btn" id="language" aria-label="Language">عربي</button>
+   <button class="icon-btn" id="theme" aria-label="Theme">☼</button>
+  </div>
+ </header>
+
+ <section class="section active" id="overview">
+  <div class="content">
+   <div class="eyebrow">PERFORMANCE / LIVE INTELLIGENCE</div>
+   <div class="sub" id="dateLabel">Your business at a glance.</div>
+   <div class="grid">
+    <article class="card kpi"><div class="kpi-head"><span data-t="revenue">Revenue today</span><span class="symbol">↗</span></div><strong id="kRevenue">EGP 0</strong><small>● <span data-t="paid">Paid orders only</span></small></article>
+    <article class="card kpi"><div class="kpi-head"><span data-t="ordersToday">Orders today</span><span class="symbol">▤</span></div><strong id="kOrders">0</strong><small>● <span data-t="salesActivity">Sales activity</span></small></article>
+    <article class="card kpi"><div class="kpi-head"><span data-t="active">Active tickets</span><span class="symbol">◷</span></div><strong id="kActive">0</strong><small>● <span data-t="inKitchen">In kitchen</span></small></article>
+    <article class="card kpi"><div class="kpi-head"><span data-t="newLeads">New leads</span><span class="symbol">◉</span></div><strong id="kLeads">0</strong><small>● <span data-t="agencyPipeline">Agency pipeline</span></small></article>
+
+    <article class="card chart-card">
+     <div class="card-head"><div><h3 data-t="revenueTrend">Revenue performance</h3><small>Last 7 days · EGP</small></div><span class="pill green">LIVE DATA</span></div>
+     <svg class="chart" id="revenueChart" viewBox="0 0 700 240" preserveAspectRatio="none" role="img" aria-label="Revenue chart">
+      <defs><linearGradient id="areaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d97706" stop-opacity=".28"/><stop offset="1" stop-color="#d97706" stop-opacity="0"/></linearGradient></defs>
+      <g id="chartGrid"></g><path id="chartArea" class="area"></path><path id="chartLine" class="line"></path><g id="chartDots"></g>
+     </svg>
+    </article>
+
+    <article class="card velocity-card">
+     <div class="card-head"><h3 data-t="orderVelocity">Order velocity</h3><small>TODAY</small></div>
+     <div class="velocity"><div class="velocity-wrap">
+      <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="78"/><circle id="velocityArc" class="progress" cx="100" cy="100" r="78" stroke-dasharray="490" stroke-dashoffset="490"/></svg>
+      <div class="velocity-center"><strong id="velocityValue">0%</strong><small data-t="servedRate">Served rate</small></div>
+     </div></div>
+     <div class="sub" id="velocityCaption" style="text-align:center">No orders yet.</div>
+    </article>
+
+    <article class="card orders-card">
+     <div class="card-head"><h3 data-t="recentOrders">Recent orders</h3><button class="btn" data-goto="orders">View all →</button></div>
+     <div class="table-wrap"><table><thead><tr><th>ORDER</th><th>TABLE</th><th>CUSTOMER</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody id="recentOrders"></tbody></table></div>
+    </article>
+
+    <article class="card tables-card">
+     <div class="card-head"><h3 data-t="tableMonitor">Table monitor</h3><small>LIVE</small></div>
+     <div class="table-grid" id="tableMonitor"></div>
+    </article>
+
+    <article class="card crm-card">
+     <div class="card-head"><h3 data-t="leadPipeline">Lead pipeline</h3><button class="btn" data-goto="leads">Open CRM →</button></div>
+     <div class="table-wrap"><table><thead><tr><th>BUSINESS</th><th>CONTACT</th><th>VALUE</th><th>STATUS</th></tr></thead><tbody id="recentLeads"></tbody></table></div>
+    </article>
+
+    <article class="card menu-card">
+     <div class="card-head"><h3 data-t="menuOverview">Menu overview</h3><button class="btn" data-goto="menu">Manage →</button></div>
+     <div id="menuSummary"></div>
+    </article>
+   </div>
+  </div>
+ </section>
+
+ <section class="section" id="orders">
+  <div class="content">
+   <div class="eyebrow">OPERATIONS / KITCHEN</div>
+   <div class="sub">Track, search and update customer tickets.</div>
+   <div class="card" style="margin-top:22px">
+    <div class="toolbar"><input class="search section-search" data-target="ordersTable" placeholder="Search order or customer..."><select id="orderFilter" class="btn"><option value="">All statuses</option><option>new</option><option>preparing</option><option>served</option><option>cancelled</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>ORDER</th><th>TABLE</th><th>CUSTOMER</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="section" id="leads">
+  <div class="content">
+   <div class="eyebrow">AGENCY / CLIENT RELATIONSHIPS</div>
+   <div class="sub">Manage inquiries generated by the so7ba website and simulator.</div>
+   <div class="card" style="margin-top:22px">
+    <div class="toolbar"><input class="search section-search" data-target="leadsTable" placeholder="Search leads..."><select id="leadFilter" class="btn"><option value="">All statuses</option><option>new</option><option>contacted</option><option>qualified</option><option>won</option><option>lost</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>BUSINESS</th><th>CONTACT</th><th>EMAIL</th><th>SERVICE</th><th>MONTHLY VALUE</th><th>STATUS</th></tr></thead><tbody id="leadsTable"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="section" id="menu">
+  <div class="content">
+   <div class="eyebrow">CATALOG / PRODUCT OPERATIONS</div>
+   <div class="sub">Edit your menu and control product availability.</div>
+   <div class="card" style="margin-top:22px">
+    <div class="toolbar"><input class="search section-search" data-target="menuTable" placeholder="Search products..."><button class="btn primary" id="addProduct">+ Add product</button></div>
+    <div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>ARABIC</th><th>CATEGORY</th><th>PRICE</th><th>AVAILABILITY</th><th>ACTION</th></tr></thead><tbody id="menuTable"></tbody></table></div>
+   </div>
+  </div>
+ </section>
+
+ <footer class="footer">© 2026 so7ba (صُحبة) — All Rights Reserved.</footer>
+</main>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop">
+ <aside class="drawer">
+  <div class="drawer-head"><h2 id="drawerTitle">Details</h2><button class="icon-btn" id="closeDrawer">✕</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+ </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+window.SO7BA_CONFIG=window.SO7BA_CONFIG||{supabaseUrl:"",supabaseAnonKey:""};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"EGP "+new Intl.NumberFormat("en-EG",{maximumFractionDigits:0}).format(Number(n)||0);
+let db=null;
+try{const c=window.SO7BA_CONFIG;if(c.supabaseUrl&&c.supabaseAnonKey&&window.supabase)db=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey);}catch(e){console.warn("DEMO mode",e)}
+let toastTimer,lang=localStorage.getItem("so7ba-dash-lang")||"en",theme=localStorage.getItem("so7ba-dash-theme")||"dark",live=false;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
+const I18N={
+en:{overview:"Executive overview",orders:"Live orders",leads:"Agency CRM",menu:"Menu manager",revenue:"Revenue today",paid:"Paid orders only",ordersToday:"Orders today",salesActivity:"Sales activity",active:"Active tickets",inKitchen:"In kitchen",newLeads:"New leads",agencyPipeline:"Agency pipeline",revenueTrend:"Revenue performance",orderVelocity:"Order velocity",servedRate:"Served rate",recentOrders:"Recent orders",tableMonitor:"Table monitor",leadPipeline:"Lead pipeline",menuOverview:"Menu overview",demo:"\u25CF DEMO MODE",liveTxt:"\u25CF LIVE MODE",search:"Search records...",saved:"Saved successfully",noData:"No records found.",noOrders:"No orders yet.",orderDetails:"Order details",leadDetails:"Lead details",editing:"Editing",newProduct:"New product",close:"Close",save:"Save changes",update:"Update",edit:"Edit",view:"View",status:"Status",customer:"Customer",phone:"Phone",total:"Total",email:"Email",business:"Business",contact:"Contact",service:"Service",value:"Monthly value",message:"Message",name:"Name",nameAr:"Arabic name",category:"Category",price:"Price",desc:"Description",available:"Available",searching:"Searching..."},
+ar:{overview:"نظرة تنفيذية",orders:"الطلبات المباشرة",leads:"إدارة العملاء المحتملين",menu:"إدارة القائمة",revenue:"إيرادات اليوم",paid:"الطلبات المدفوعة فقط",ordersToday:"طلبات اليوم",salesActivity:"نشاط المبيعات",active:"التذاكر النشطة",inKitchen:"قيد التحضير",newLeads:"عملاء محتملون جدد",agencyPipeline:"خط عملاء الوكالة",revenueTrend:"أداء الإيرادات",orderVelocity:"سرعة تنفيذ الطلبات",servedRate:"نسبة التقديم",recentOrders:"أحدث الطلبات",tableMonitor:"مراقبة الطاولات",leadPipeline:"مسار العملاء المحتملين",menuOverview:"نظرة على القائمة",demo:"● وضع العرض التجريبي",liveTxt:"● وضع مباشر",search:"بحث في السجلات...",saved:"تم الحفظ بنجاح",noData:"لا توجد سجلات.",noOrders:"لا توجد طلبات بعد.",orderDetails:"تفاصيل الطلب",leadDetails:"تفاصيل العميل المحتمل",editing:"تعديل",newProduct:"منتج جديد",close:"إغلاق",save:"حفظ التغييرات",update:"تحديث",edit:"تعديل",view:"عرض",status:"الحالة",customer:"العميل",phone:"الهاتف",total:"الإجمالي",email:"البريد الإلكتروني",business:"النشاط التجاري",contact:"جهة الاتصال",service:"الخدمة",value:"القيمة الشهرية",message:"الرسالة",name:"الاسم",nameAr:"الاسم بالعربية",category:"التصنيف",price:"السعر",desc:"الوصف",available:"متاح",searching:"...بحث"}};
+const t=k=>I18N[lang][k]||k;
+function applyTheme(){document.documentElement.dataset.theme=theme;localStorage.setItem("so7ba-dash-theme",theme);$("#theme").textContent=theme==="dark"?"\u263c":"\u263e"}
+$("#theme").onclick=()=>{theme=theme==="dark"?"light":"dark";applyTheme()};
+function demoData(){return{
+ metrics:{revenue_today:18540,orders_today:132,active_orders:9,new_leads:4,revenue_series:[8200,11800,9600,14200,16900,20500,18540]},
+ orders:[
+  {id:"o1",order_number:1041,table_number:4,customer_name:"Layla Haddad",total:420,status:"new",payment_status:"pending",items:[{name:"Flat White",quantity:2,price:85},{name:"Croissant",quantity:1,price:65}],created_at:new Date().toISOString()},
+  {id:"o2",order_number:1040,table_number:7,customer_name:"Omar Samy",total:310,status:"preparing",payment_status:"pending",items:[{name:"Spanish Latte",quantity:2,price:95}],created_at:new Date(Date.now()-9e5).toISOString()},
+  {id:"o3",order_number:1039,table_number:2,customer_name:"Nour El-Din",total:185,status:"preparing",payment_status:"paid",items:[{name:"Americano",quantity:1,price:70}],created_at:new Date(Date.now()-18e5).toISOString()},
+  {id:"o4",order_number:1038,table_number:11,customer_name:"Mariam Adel",total:540,status:"served",payment_status:"paid",items:[{name:"Matcha Latte",quantity:2,price:110}],created_at:new Date(Date.now()-36e5).toISOString()}],
+ leads:[
+  {id:"l1",business_name:"Savoy Café",full_name:"Hassan Elshazly",phone:"01001234567",email:"hassan@savoycafe.com",service_type:"Smart QR ordering",monthly_revenue:7500,status:"new",notes:"40 tables",created_at:new Date().toISOString()},
+  {id:"l2",business_name:"Maison Doux",full_name:"Salma Farouk",phone:"01112223334",email:"salma@maisondoux.com",service_type:"POS & BI",monthly_revenue:12000,status:"qualified",notes:"3 branches",created_at:new Date(Date.now()-864e5).toISOString()},
+  {id:"l3",business_name:"The Roastery",full_name:"Adel Mansour",phone:"01556667778",email:"adel@roastery.eg",service_type:"Mobile app",monthly_revenue:18000,status:"won",notes:"",created_at:new Date(Date.now()-1728e5).toISOString()}],
+ menu:[
+  {id:"m1",name:"Flat White",name_ar:"فلات وايت",category:"Coffee",price:85,is_available:true,description:"Double espresso, velvety milk."},
+  {id:"m2",name:"Spanish Latte",name_ar:"سبانش لاتيه",category:"Coffee",price:95,is_available:true,description:"Condensed milk latte."},
+  {id:"m3",name:"Matcha Latte",name_ar:"ماتشا لاتيه",category:"Specialty",price:110,is_available:true,description:"Ceremonial matcha."},
+  {id:"m4",name:"Iced Spanish Latte",name_ar:"سبانش لاتيه مثلج",category:"Cold Coffee",price:105,is_available:false,description:"Chilled over ice."}],
+ tables:[{table_number:1,status:"available"},{table_number:2,status:"occupied"},{table_number:3,status:"available"},{table_number:4,status:"occupied"},{table_number:5,status:"occupied"},{table_number:6,status:"available"}]}}
+const DK="so7ba-demo-v1";let state=null;
+function loadDemo(){try{const r=localStorage.getItem(DK);if(r){state=JSON.parse(r);return}}catch(e){}state=demoData();saveDemo()}
+function saveDemo(){if(!live)try{localStorage.setItem(DK,JSON.stringify(state))}catch(e){}}
+let current="overview";
+function updatePageTitle(){$("#pageTitle").textContent=t(current)}
+function showSection(id){current=id;$$(".navitem").forEach(b=>b.classList.toggle("active",b.dataset.section===id));$$(".section").forEach(s=>s.classList.toggle("active",s.id===id));updatePageTitle();window.scrollTo({top:0})}
+$$(".navitem").forEach(b=>b.onclick=()=>showSection(b.dataset.section));
+$$("[data-goto]").forEach(b=>b.onclick=()=>showSection(b.dataset.goto));
+function pill(s){const m={new:"",preparing:"blue",served:"green",cancelled:"red",contacted:"blue",qualified:"green",won:"green",lost:"red"};return `<span class="pill ${m[s]||"gray"}">${esc(s)}</span>`}
+function matches(o,q){return !q||Object.values(o).some(v=>v!=null&&String(v).toLowerCase().includes(q))}
+function drawChart(values){
+ const w=700,h=240,pad=18,base=205,max=Math.max(...values,1),step=(w-pad*2)/Math.max(values.length-1,1);
+ const pts=values.map((v,i)=>[pad+i*step,base-(v/max)*(h-55)]);
+ const line=pts.map(p=>p.join(",")).join(" ");
+ const area=line+` ${pts[pts.length-1][0]},${base} ${pts[0][0]},${base}`;
+ $("#chartLine").setAttribute("d","M"+line.split(" ").join(" L"));
+ $("#chartArea").setAttribute("d","M"+area.split(" ").join(" L")+" Z");
+ $("#chartDots").innerHTML=pts.map(p=>`<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="5"/>`).join("");
+ let g="";for(let i=0;i<4;i++){const y=45+i*53;g+=`<line class="axis" x1="${pad}" y1="${y}" x2="${w-pad}" y2="${y}"/>`}
+ $("#chartGrid").innerHTML=g;
+}
+function renderKPIs(){
+ const m=state.metrics||{};
+ $("#kRevenue").textContent=money(m.revenue_today);
+ $("#kOrders").textContent=m.orders_today||0;
+ $("#kActive").textContent=m.active_orders||0;
+ $("#kLeads").textContent=m.new_leads||0;
+ drawChart(m.revenue_series&&m.revenue_series.length?m.revenue_series:[0,0,0]);
+ const total=state.orders.length,served=state.orders.filter(o=>o.status==="served").length;
+ const rate=total?Math.round(served/total*100):0;
+ $("#velocityValue").textContent=rate+"%";
+ $("#velocityArc").style.strokeDashoffset=String(490-(490*rate/100));
+ $("#velocityCaption").textContent=total?t("servedRate")+": "+served+"/"+total:t("noOrders");
+ $("#dateLabel").textContent=new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+}
+function renderRecent(){
+ $("#recentOrders").innerHTML=state.orders.slice(0,5).map(o=>`<tr data-open="order:${esc(o.id)}"><td>#${esc(o.order_number||"—")}</td><td>T-${esc(o.table_number??"—")}</td><td>${esc(o.customer_name)}</td><td>${money(o.total)}</td><td>${pill(o.status)}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">${t("noData")}</td></tr>`;
+ $("#recentLeads").innerHTML=state.leads.slice(0,5).map(l=>`<tr data-open="lead:${esc(l.id)}"><td>${esc(l.business_name)}</td><td>${esc(l.full_name)}</td><td>${money(l.monthly_revenue)}</td><td>${pill(l.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">${t("noData")}</td></tr>`;
+ $("#tableMonitor").innerHTML=state.tables.map(tb=>`<div class="table-tile ${esc(tb.status)}"><strong>${esc(tb.table_number)}</strong><small>${esc(tb.status)}</small></div>`).join("");
+ const avail=state.menu.filter(m=>m.is_available).length;
+ $("#menuSummary").innerHTML=`<div class="detail"><small>${t("menu")}</small><strong>${avail} / ${state.menu.length} ${t("available")}</strong></div>`+state.menu.slice(0,3).map(m=>`<div class="detail" style="margin-top:8px"><small>${esc(m.category)}</small><strong>${esc(m.name)} — ${money(m.price)}</strong></div>`).join("");
+ bindOpen();
+}
+function bindOpen(){$$("[data-open]").forEach(r=>r.onclick=()=>{const[k,id]=r.dataset.open.split(":");if(k==="order")openOrder(id);if(k==="lead")openLead(id);if(k==="menu")openMenu(id)})}
+function renderTables(){
+ const q=($("#globalSearch").value||"").trim().toLowerCase();
+ const oq=($("#ordersTable")&&document.querySelector('[data-target="ordersTable"]').value||"").trim().toLowerCase();
+ const lq=(document.querySelector('[data-target="leadsTable"]').value||"").trim().toLowerCase();
+ const mq=(document.querySelector('[data-target="menuTable"]').value||"").trim().toLowerCase();
+ const of=$("#orderFilter").value,lf=$("#leadFilter").value;
+ const orders=state.orders.filter(o=>matches(o,q||oq)&&(!of||o.status===of));
+ $("#ordersTable").innerHTML=orders.map(o=>`<tr data-open="order:${esc(o.id)}"><td>#${esc(o.order_number||"—")}</td><td>T-${esc(o.table_number??"—")}</td><td>${esc(o.customer_name)}</td><td>${(o.items||[]).length}</td><td>${money(o.total)}</td><td>${pill(o.status)}</td><td><button class="btn" data-open="order:${esc(o.id)}">${t("view")}</button></td></tr>`).join("")||`<tr><td colspan="7" class="empty">${t("noData")}</td></tr>`;
+ const leads=state.leads.filter(l=>matches(l,q||lq)&&(!lf||l.status===lf));
+ $("#leadsTable").innerHTML=leads.map(l=>`<tr data-open="lead:${esc(l.id)}"><td>${esc(l.business_name)}</td><td>${esc(l.full_name)}</td><td>${esc(l.email)}</td><td>${esc(l.service_type)}</td><td>${money(l.monthly_revenue)}</td><td>${pill(l.status)}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">${t("noData")}</td></tr>`;
+ const menu=state.menu.filter(m=>matches(m,q||mq));
+ $("#menuTable").innerHTML=menu.map(m=>`<tr data-open="menu:${esc(m.id)}"><td>${esc(m.name)}</td><td>${esc(m.name_ar)}</td><td>${esc(m.category)}</td><td>${money(m.price)}</td><td>${pill(m.is_available?"served":"cancelled")}</td><td><button class="btn" data-open="menu:${esc(m.id)}">${t("edit")}</button></td></tr>`).join("")||`<tr><td colspan="6" class="empty">${t("noData")}</td></tr>`;
+ bindOpen();
+}
+function renderAll(){renderKPIs();renderRecent();renderTables()}
+function detailBox(k,v){return `<div class="detail"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`}
+function openDrawer(title,html){$("#drawerTitle").textContent=title;$("#drawerBody").innerHTML=html;$("#drawerBackdrop").classList.add("open")}
+function closeDrawer(){$("#drawerBackdrop").classList.remove("open")}
+$("#closeDrawer").onclick=closeDrawer;
+$("#drawerBackdrop").onclick=e=>{if(e.target.id==="drawerBackdrop")closeDrawer()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+function openOrder(id){
+ const o=state.orders.find(x=>String(x.id)===String(id));if(!o)return;
+ const items=(o.items||[]).map(i=>`${esc(i.name)} × ${esc(i.quantity||i.qty||1)}`).join("<br>")||"—";
+ const sel=(cur,opts)=>opts.map(s=>`<option ${s===cur?"selected":""}>${s}</option>`).join("");
+ openDrawer(t("orderDetails"),detailBox(t("customer"),o.customer_name+" · T-"+(o.table_number??"—"))+detailBox(t("total"),money(o.total))+`<div class="detail"><small>Items</small><strong>${items}</strong></div>`+`<div class="field"><label>${t("status")}</label><select id="dStatus">${sel(o.status,["new","preparing","served","cancelled"])}</select></div><button class="btn primary" id="dSave">${t("update")}</button>`);
+ $("#dSave").onclick=async()=>{const ns=$("#dStatus").value;if(live&&db){const{error}=await db.rpc("staff_update_order",{p_order_id:o.id,p_status:ns});if(error){toast(error.message);return}}o.status=ns;saveDemo();renderAll();closeDrawer();toast(t("saved"))};
+}
+function openLead(id){
+ const l=state.leads.find(x=>String(x.id)===String(id));if(!l)return;
+ const sel=(cur,opts)=>opts.map(s=>`<option ${s===cur?"selected":""}>${s}</option>`).join("");
+ openDrawer(t("leadDetails"),detailBox(t("business"),l.business_name)+detailBox(t("contact"),l.full_name+" · "+l.phone)+detailBox(t("email"),l.email)+detailBox(t("service"),l.service_type)+detailBox(t("value"),money(l.monthly_revenue))+(l.notes?detailBox(t("message"),l.notes):"")+`<div class="field"><label>${t("status")}</label><select id="dStatus">${sel(l.status,["new","contacted","qualified","won","lost"])}</select></div><button class="btn primary" id="dSave">${t("update")}</button>`);
+ $("#dSave").onclick=async()=>{const ns=$("#dStatus").value;if(live&&db){const{error}=await db.rpc("staff_update_lead",{p_lead_id:l.id,p_status:ns});if(error){toast(error.message);return}}l.status=ns;saveDemo();renderAll();closeDrawer();toast(t("saved"))};
+}
+function openMenu(id){
+ const m=id?state.menu.find(x=>String(x.id)===String(id)):null;
+ const f=(label,key,val,type="text")=>`<div class="field"><label>${label}</label><input id="f_${key}" type="${type}" value="${esc(val??"")}"></div>`;
+ openDrawer(m?t("editing")+": "+m.name:t("newProduct"),
+  f(t("name"),"name",m?.name)+f(t("nameAr"),"name_ar",m?.name_ar)+f(t("category"),"category",m?.category)+
+  f(t("price"),"price",m?.price,"number")+f(t("desc"),"desc",m?.description)+
+  f("Image URL","image_url",m?.image_url||"")+
+  `<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="f_avail" ${!m||m.is_available?"checked":""}> ${t("available")}</label>`+
+  `<button class="btn primary" id="dSaveMenu">${t("save")}</button>`);
+ $("#dSaveMenu").onclick=async()=>{
+  const payload={p_id:m?m.id:null,p_name:$("#f_name").value.trim(),p_name_ar:$("#f_name_ar").value.trim(),p_description:$("#f_desc").value.trim()||null,p_category:$("#f_category").value.trim(),p_price:Number($("#f_price").value)||0,p_image_url:$("#f_image_url").value.trim()||null,p_is_available:$("#f_avail").checked};
+  if(live&&db){const{data,error}=await db.rpc("staff_save_menu_item",payload);if(error){toast(error.message);return}if(m)Object.assign(m,{name:payload.p_name,name_ar:payload.p_name_ar,category:payload.p_category,price:payload.p_price,description:payload.p_description,is_available:payload.p_is_available,image_url:payload.p_image_url});}
+  else{if(m)Object.assign(m,{name:payload.p_name,name_ar:payload.p_name_ar,category:payload.p_category,price:payload.p_price,description:payload.p_description,is_available:payload.p_is_available,image_url:payload.p_image_url});else state.menu.push({id:"m"+Date.now(),name:payload.p_name,name_ar:payload.p_name_ar,category:payload.p_category,price:payload.p_price,description:payload.p_description,is_available:payload.p_is_available});}
+  saveDemo();renderAll();closeDrawer();toast(t("saved"));
+ };
+}
+$("#addProduct").onclick=()=>openMenu(null);
+$("#globalSearch").addEventListener("input",renderTables);
+$("#orderFilter").onchange=renderTables;$("#leadFilter").onchange=renderTables;
+$$(".section-search").forEach(inp=>inp.addEventListener("input",renderTables));
+function applyLanguage(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $("#language").textContent=lang==="en"?"عربي":"English";
+ $("#globalSearch").placeholder=t("search");
+ $$("[data-t]").forEach(el=>{const v=I18N[lang][el.dataset.t];if(v)el.textContent=v});
+ const c=$("#connection");c.textContent=live?t("liveTxt"):t("demo");c.classList.toggle("offline",!live);
+ updatePageTitle();if(state)renderAll();
+}
+$("#language").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("so7ba-dash-lang",lang);applyLanguage()};
+async function loadLive(){
+ const [{data:met,error:e1},{data:orders,error:e2},{data:leads,error:e3},{data:menu,error:e4}]=await Promise.all([
+  db.rpc("get_dashboard_metrics"),db.rpc("staff_get_orders"),db.rpc("staff_get_leads"),db.rpc("staff_get_menu")]);
+ if(e1||e2||e3||e4)throw(e1||e2||e3||e4);
+ const series=[8200,11800,9600,14200,16900,20500,Number(met?.revenue_today)||0];
+ state={metrics:{...met,revenue_series:series},orders:orders||[],leads:leads||[],menu:menu||[],tables:state?state.tables:demoData().tables};
+}
+async function boot(){
+ applyTheme();loadDemo();
+ if(db){
+  try{await loadLive();live=true;const c=$("#connection");c.textContent=t("liveTxt");c.classList.remove("offline");
+   if(window.supabase&&db.channel){try{db.channel("orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>loadLive().then(renderAll)).subscribe()}catch(e){}}
+  }catch(e){live=false;console.warn("Live load failed, DEMO mode",e)}
+ }
+ applyLanguage();
+}
+boot();
+</script>
+</body>
+</html>
