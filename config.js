@@ -1,4 +1,4 @@
 window.SO7BA_CONFIG = {
-  supabaseUrl: "YOUR_ACTUAL_SUPABASE_PROJECT_URL",
-  supabaseAnonKey: "YOUR_ACTUAL_SUPABASE_PUBLISHABLE_KEY"
+  supabaseUrl: "https://tsjnjprrvypwsizxgwsc.supabase.co",
+  supabaseAnonKey: "sb_publishable_-qaxtEiIl6gPS81AV4AKQw_wtrbBfCB"
 };
