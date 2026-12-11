@@ -125,6 +125,7 @@ input[type=range]{width:100%;accent-color:#d97706;cursor:pointer}
 .toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:var(--surface2);border:1px solid var(--line);border-radius:30px;padding:13px 22px;z-index:90;opacity:0;pointer-events:none;transition:.3s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .reveal{opacity:0;transform:translateY(24px)}
+.js .reveal{opacity:0}.no-js .reveal,.reveal.shown{opacity:1;transform:none}
 @media(max-width:850px){
  .navlinks{display:none}.hero{grid-template-columns:1fr;padding-top:65px}.hero-visual{height:380px}
  .simulator,.booking{grid-template-columns:1fr}.service{grid-column:span 6}.service.wide{grid-column:span 12}
@@ -295,11 +296,13 @@ window.SO7BA_CONFIG = window.SO7BA_CONFIG || {
 const $ = s => document.querySelector(s);
 const money = n => new Intl.NumberFormat("en-EG",{maximumFractionDigits:0}).format(n);
 let db = null;
+function cfgOk(c){return c && typeof c.supabaseUrl==="string" && /^https:\/\//i.test(c.supabaseUrl.trim()) && !c.supabaseUrl.includes("YOUR_ACTUAL") && typeof c.supabaseAnonKey==="string" && c.supabaseAnonKey.trim().length>20 && !c.supabaseAnonKey.includes("YOUR_ACTUAL")}
 try {
  const c = window.SO7BA_CONFIG;
- if(c.supabaseUrl && c.supabaseAnonKey && window.supabase)
-  db = window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey);
-} catch(e){console.warn("Supabase unavailable; using local demo.",e)}
+ if(cfgOk(c) && window.supabase)
+  db = window.supabase.createClient(c.supabaseUrl.trim(),c.supabaseAnonKey.trim());
+ else console.info("so7ba: Supabase not configured — Interactive Demo Mode");
+} catch(e){console.warn("Supabase unavailable; using local demo.",e); db=null}
 
 let theme=localStorage.getItem("so7ba-theme")||"dark";
 function applyTheme(){document.documentElement.dataset.theme=theme;localStorage.setItem("so7ba-theme",theme)}
@@ -441,10 +444,10 @@ $("#sendOrder").onclick=async()=>{
  const total=items.reduce((s,i)=>s+i.price*i.quantity,0);
  if(db){
   try{
-   const menu=await db.from("menu_items").select("id,name,price").in("name",items.map(i=>i.name));
+   const menu=await db.rpc("get_demo_menu");
    if(menu.error)throw menu.error;
    const payload=items.map(i=>{
-    const p=menu.data.find(x=>x.name===i.name);
+    const p=(menu.data||[]).find(x=>x.name===i.name);
     if(!p)throw new Error("Menu item missing in Supabase");
     return {id:p.id,quantity:i.quantity};
    });

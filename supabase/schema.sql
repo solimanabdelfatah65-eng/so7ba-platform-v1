@@ -84,10 +84,14 @@ create table if not exists public.audit_logs (
     created_at timestamptz not null default now()
 );
 
-alter table public.orders
-    add constraint orders_table_fk
-    foreign key (table_id) references public.cafe_tables(id)
-    on delete set null;
+do $$ begin
+    if not exists (select 1 from pg_constraint where conname='orders_table_fk') then
+        alter table public.orders
+            add constraint orders_table_fk
+            foreign key (table_id) references public.cafe_tables(id)
+            on delete set null;
+    end if;
+end $$;
 
 -- ------------------------------------------------------------
 -- 3. INDEXES
@@ -765,7 +769,34 @@ begin
 end;
 $$;
 
-alter publication supabase_realtime add table orders;
+do $$ begin
+    if not exists (select 1 from pg_publication_tables
+                   where pubname='supabase_realtime' and tablename='orders') then
+        alter publication supabase_realtime add table orders;
+    end if;
+end $$;
+
+create or replace function public.get_demo_menu()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+    return coalesce((
+        select jsonb_agg(to_jsonb(x) order by x.name)
+        from (
+            select id,name,name_ar,price,image_url
+            from public.menu_items
+            where is_available = true
+            order by name
+        ) x
+    ),'[]'::jsonb);
+end;
+$$;
+
+revoke all on function public.get_demo_menu() from public;
+grant execute on function public.get_demo_menu() to anon, authenticated;
 
 revoke all on function public.staff_get_orders() from public,anon;
 revoke all on function public.staff_get_leads() from public,anon;

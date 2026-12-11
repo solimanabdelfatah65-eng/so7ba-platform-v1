@@ -280,7 +280,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>"EGP "+new Intl.NumberFormat("en-EG",{maximumFractionDigits:0}).format(Number(n)||0);
 let db=null;
-try{const c=window.SO7BA_CONFIG;if(c.supabaseUrl&&c.supabaseAnonKey&&window.supabase)db=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey);}catch(e){console.warn("DEMO mode",e)}
+function cfgOk(c){return c&&typeof c.supabaseUrl==="string"&&/^https:\/\//i.test(c.supabaseUrl.trim())&&!c.supabaseUrl.includes("YOUR_ACTUAL")&&typeof c.supabaseAnonKey==="string"&&c.supabaseAnonKey.trim().length>20&&!c.supabaseAnonKey.includes("YOUR_ACTUAL")}
+try{const c=window.SO7BA_CONFIG;if(cfgOk(c)&&window.supabase)db=window.supabase.createClient(c.supabaseUrl.trim(),c.supabaseAnonKey.trim());else console.info("so7ba: Supabase not configured - Demo Mode");}catch(e){console.warn("DEMO mode",e);db=null}
 let toastTimer,lang=localStorage.getItem("so7ba-dash-lang")||"en",theme=localStorage.getItem("so7ba-dash-theme")||"dark",live=false;
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
 const I18N={
@@ -421,10 +422,20 @@ async function loadLive(){
  const series=[8200,11800,9600,14200,16900,20500,Number(met?.revenue_today)||0];
  state={metrics:{...met,revenue_series:series},orders:orders||[],leads:leads||[],menu:menu||[],tables:state?state.tables:demoData().tables};
 }
+async function staffSignIn(){
+ try{const{data}=await db.auth.getSession();if(data&&data.session)return true;
+  const email=prompt("Staff email (so7ba_admin):");if(!email)return false;
+  const pass=prompt("Password:");if(!pass)return false;
+  const{error}=await db.auth.signInWithPassword({email:email.trim(),password:pass});
+  if(error){toast(error.message);return false}return true}catch(e){return false}
+}
 async function boot(){
  applyTheme();loadDemo();
  if(db){
-  try{await loadLive();live=true;const c=$("#connection");c.textContent=t("liveTxt");c.classList.remove("offline");
+  try{
+   const{data:sess}=await db.auth.getSession();
+   if(!(sess&&sess.session)){if(await staffSignIn()){/* ok */}}
+   await loadLive();live=true;const c=$("#connection");c.textContent=t("liveTxt");c.classList.remove("offline");
    if(window.supabase&&db.channel){try{db.channel("orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>loadLive().then(renderAll)).subscribe()}catch(e){}}
   }catch(e){live=false;console.warn("Live load failed, DEMO mode",e)}
  }
